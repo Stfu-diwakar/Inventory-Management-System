@@ -3,6 +3,7 @@ Custom CSS styling and design system for the Streamlit UI.
 Creates a modern, premium, high-contrast dashboard aesthetic.
 """
 
+
 def get_custom_css() -> str:
     return """
     <style>

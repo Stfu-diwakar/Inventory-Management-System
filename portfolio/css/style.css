@@ -1,11 +1,4 @@
-/* ============================================================================
-   APEXSTOCK ENTERPRISE — PORTFOLIO DESIGN SYSTEM
-   Theme: Industrial Enterprise Dark / Cybernetic Navy
-   Typography: Plus Jakarta Sans / Inter / Fira Code
-   ============================================================================ */
-
 :root {
-  /* Colors */
   --bg-darker: #060913;
   --bg-dark: #0b1120;
   --bg-card: #111a2e;
@@ -25,7 +18,7 @@
   --primary: #0ea5e9;
   --primary-light: #38bdf8;
   --primary-glow: rgba(14, 165, 233, 0.25);
-  
+
   --oracle-red: #ea580c;
   --oracle-glow: rgba(234, 88, 12, 0.25);
 
@@ -35,11 +28,11 @@
   --warning: #f59e0b;
   --danger: #ef4444;
 
-  /* Typography */
-  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'Fira Code', 'JetBrains Mono', Consolas, Monaco, monospace;
+  --font-sans:
+    "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, sans-serif;
+  --font-mono: "Fira Code", "JetBrains Mono", Consolas, Monaco, monospace;
 
-  /* Transitions & Shadows */
   --transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.2);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
@@ -52,10 +45,9 @@
   --radius-xl: 24px;
 }
 
-/* ============================================================================
-   RESET & GLOBAL STYLES
-   ============================================================================ */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -87,7 +79,8 @@ img {
   display: block;
 }
 
-code, pre {
+code,
+pre {
   font-family: var(--font-mono);
 }
 
@@ -97,17 +90,28 @@ code, pre {
   padding: 0 24px;
 }
 
-.text-center { text-align: center; }
-.text-cyan { color: var(--primary-light) !important; }
-.text-green { color: var(--success) !important; }
-.text-yellow { color: var(--warning) !important; }
-.text-red { color: var(--danger) !important; }
-.text-white { color: #ffffff !important; }
-.text-muted { color: var(--text-muted) !important; }
+.text-center {
+  text-align: center;
+}
+.text-cyan {
+  color: var(--primary-light) !important;
+}
+.text-green {
+  color: var(--success) !important;
+}
+.text-yellow {
+  color: var(--warning) !important;
+}
+.text-red {
+  color: var(--danger) !important;
+}
+.text-white {
+  color: #ffffff !important;
+}
+.text-muted {
+  color: var(--text-muted) !important;
+}
 
-/* ============================================================================
-   BADGES & PILLS
-   ============================================================================ */
 .badge-pill {
   display: inline-flex;
   align-items: center;
@@ -128,7 +132,7 @@ code, pre {
 }
 
 .badge-pill.pulse::before {
-  content: '';
+  content: "";
   display: inline-block;
   width: 6px;
   height: 6px;
@@ -184,9 +188,6 @@ code, pre {
   font-weight: 600;
 }
 
-/* ============================================================================
-   BUTTONS
-   ============================================================================ */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -251,9 +252,6 @@ code, pre {
   border-radius: var(--radius-lg);
 }
 
-/* ============================================================================
-   ANNOUNCEMENT BAR
-   ============================================================================ */
 .announcement-bar {
   background: linear-gradient(90deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
   border-bottom: 1px solid var(--border-subtle);
@@ -292,9 +290,6 @@ code, pre {
   text-decoration: underline;
 }
 
-/* ============================================================================
-   STICKY NAVBAR
-   ============================================================================ */
 .navbar {
   position: sticky;
   top: 0;
@@ -360,12 +355,13 @@ code, pre {
   padding: 6px 0;
 }
 
-.nav-item:hover, .nav-item.active {
+.nav-item:hover,
+.nav-item.active {
   color: var(--text-main);
 }
 
 .nav-item::after {
-  content: '';
+  content: "";
   position: absolute;
   bottom: 0;
   left: 0;
@@ -375,7 +371,8 @@ code, pre {
   transition: var(--transition);
 }
 
-.nav-item:hover::after, .nav-item.active::after {
+.nav-item:hover::after,
+.nav-item.active::after {
   width: 100%;
 }
 
@@ -396,14 +393,15 @@ code, pre {
   font-size: 1.1rem;
 }
 
-/* ============================================================================
-   HERO SECTION
-   ============================================================================ */
 .hero {
   position: relative;
   padding: 70px 0 60px;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 20%, #172554 0%, var(--bg-darker) 60%);
+  background: radial-gradient(
+    circle at 50% 20%,
+    #172554 0%,
+    var(--bg-darker) 60%
+  );
 }
 
 .hero-bg-glow {
@@ -413,7 +411,11 @@ code, pre {
   transform: translateX(-50%);
   width: 800px;
   height: 400px;
-  background: radial-gradient(circle, rgba(14, 165, 233, 0.15) 0%, transparent 70%);
+  background: radial-gradient(
+    circle,
+    rgba(14, 165, 233, 0.15) 0%,
+    transparent 70%
+  );
   filter: blur(80px);
   pointer-events: none;
 }
@@ -421,7 +423,7 @@ code, pre {
 .hero-grid-pattern {
   position: absolute;
   inset: 0;
-  background-image: 
+  background-image:
     linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
   background-size: 40px 40px;
@@ -491,7 +493,6 @@ code, pre {
   margin-bottom: 40px;
 }
 
-/* Metrics Ribbon */
 .metrics-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -539,7 +540,6 @@ code, pre {
   white-space: nowrap;
 }
 
-/* Hero Visual: Terminal Card */
 .hero-visual {
   position: relative;
 }
@@ -548,7 +548,9 @@ code, pre {
   background: #090e1a;
   border: 1px solid var(--border-medium);
   border-radius: var(--radius-lg);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(14, 165, 233, 0.15);
+  box-shadow:
+    0 20px 40px rgba(0, 0, 0, 0.6),
+    0 0 20px rgba(14, 165, 233, 0.15);
   overflow: hidden;
   font-family: var(--font-mono);
 }
@@ -572,9 +574,15 @@ code, pre {
   height: 10px;
   border-radius: 50%;
 }
-.dot.red { background: #ef4444; }
-.dot.yellow { background: #f59e0b; }
-.dot.green { background: #10b981; }
+.dot.red {
+  background: #ef4444;
+}
+.dot.yellow {
+  background: #f59e0b;
+}
+.dot.green {
+  background: #10b981;
+}
 
 .terminal-title {
   font-size: 0.75rem;
@@ -592,8 +600,13 @@ code, pre {
   margin-bottom: 14px;
 }
 
-.code-comment { color: #64748b; }
-.code-kw { color: #38bdf8; font-weight: 600; }
+.code-comment {
+  color: #64748b;
+}
+.code-kw {
+  color: #38bdf8;
+  font-weight: 600;
+}
 
 .terminal-output {
   background: #050811;
@@ -603,7 +616,8 @@ code, pre {
   font-size: 0.72rem;
 }
 
-.output-header-row, .output-data-row {
+.output-header-row,
+.output-data-row {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr 1fr 1.2fr;
   padding: 5px 0;
@@ -662,7 +676,10 @@ code, pre {
   left: -20px;
   border-color: rgba(234, 88, 12, 0.4);
 }
-.badge-oracle i { color: var(--oracle-red); font-size: 1.4rem; }
+.badge-oracle i {
+  color: var(--oracle-red);
+  font-size: 1.4rem;
+}
 
 .badge-streamlit {
   top: -15px;
@@ -670,16 +687,21 @@ code, pre {
   border-color: rgba(56, 189, 248, 0.4);
   animation-delay: 2s;
 }
-.badge-streamlit i { color: var(--primary-light); font-size: 1.4rem; }
-
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
+.badge-streamlit i {
+  color: var(--primary-light);
+  font-size: 1.4rem;
 }
 
-/* ============================================================================
-   ACADEMIC & PROJECT METADATA BANNER
-   ============================================================================ */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
 .academic-banner {
   background: linear-gradient(135deg, #111a2e 0%, #1e1b4b 100%);
   border-top: 1px solid var(--border-medium);
@@ -770,9 +792,6 @@ code, pre {
   font-family: var(--font-mono);
 }
 
-/* ============================================================================
-   SECTIONS & SECTION HEADERS
-   ============================================================================ */
 .section {
   padding: 80px 0;
   position: relative;
@@ -815,9 +834,6 @@ code, pre {
   line-height: 1.6;
 }
 
-/* ============================================================================
-   ARCHITECTURE 3-TIER GRID
-   ============================================================================ */
 .arch-tiers-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -842,7 +858,11 @@ code, pre {
 
 .arch-card.active-card {
   border-color: rgba(14, 165, 233, 0.4);
-  background: linear-gradient(180deg, rgba(14, 165, 233, 0.05) 0%, var(--bg-card) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(14, 165, 233, 0.05) 0%,
+    var(--bg-card) 100%
+  );
 }
 
 .arch-tier-num {
@@ -910,7 +930,6 @@ code, pre {
   font-size: 0.75rem;
 }
 
-/* Workflow Steps */
 .workflow-box {
   background: var(--bg-dark);
   border: 1px solid var(--border-subtle);
@@ -976,9 +995,6 @@ code, pre {
   font-size: 1.1rem;
 }
 
-/* ============================================================================
-   RELATIONAL SCHEMA (ERD) CARDS & MATRIX
-   ============================================================================ */
 .erd-visual-container {
   background: #090e1a;
   border: 1px solid var(--border-medium);
@@ -1025,9 +1041,15 @@ code, pre {
   height: 8px;
   border-radius: 2px;
 }
-.legend-color.pk { background: var(--primary-light); }
-.legend-color.fk { background: var(--accent-purple); }
-.legend-color.chk { background: var(--success); }
+.legend-color.pk {
+  background: var(--primary-light);
+}
+.legend-color.fk {
+  background: var(--accent-purple);
+}
+.legend-color.chk {
+  background: var(--success);
+}
 
 .erd-cards-grid {
   display: grid;
@@ -1111,17 +1133,25 @@ code, pre {
   border-bottom: none;
 }
 
-.pk-col { color: var(--primary-light); font-weight: 600; }
-.fk-col { color: #a5b4fc; }
-.uq-col { color: #fed7aa; }
-.chk-col { color: #6ee7b7; }
+.pk-col {
+  color: var(--primary-light);
+  font-weight: 600;
+}
+.fk-col {
+  color: #a5b4fc;
+}
+.uq-col {
+  color: #fed7aa;
+}
+.chk-col {
+  color: #6ee7b7;
+}
 
 .erd-type {
   color: var(--text-dim);
   font-size: 0.68rem;
 }
 
-/* Schema Summary Box */
 .schema-summary-box {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
@@ -1171,9 +1201,6 @@ code, pre {
   background: rgba(255, 255, 255, 0.02);
 }
 
-/* ============================================================================
-   DBMS CONCEPTS GRID
-   ============================================================================ */
 .concepts-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
@@ -1233,9 +1260,6 @@ code, pre {
   overflow-x: auto;
 }
 
-/* ============================================================================
-   INTERACTIVE SQL WORKBENCH
-   ============================================================================ */
 .workbench-card {
   background: var(--bg-card);
   border: 1px solid var(--border-medium);
@@ -1399,9 +1423,6 @@ code, pre {
   background: #070b14;
 }
 
-/* ============================================================================
-   PL/SQL SECTION
-   ============================================================================ */
 .plsql-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
@@ -1488,9 +1509,6 @@ code, pre {
   line-height: 1.5;
 }
 
-/* ============================================================================
-   UI TOUR MODULES & TABS
-   ============================================================================ */
 .ui-tabs-container {
   background: var(--bg-card);
   border: 1px solid var(--border-medium);
@@ -1549,8 +1567,14 @@ code, pre {
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .ui-showcase-grid {
@@ -1593,7 +1617,6 @@ code, pre {
   margin-top: 4px;
 }
 
-/* Mockup Frame */
 .mockup-frame {
   background: #080d19;
   border: 1px solid var(--border-medium);
@@ -1694,9 +1717,15 @@ code, pre {
   height: 100%;
   border-radius: 4px;
 }
-.fill-cyan { background: var(--primary); }
-.fill-green { background: var(--success); }
-.fill-yellow { background: var(--warning); }
+.fill-cyan {
+  background: var(--primary);
+}
+.fill-green {
+  background: var(--success);
+}
+.fill-yellow {
+  background: var(--warning);
+}
 
 .mock-search-bar {
   background: #111a2d;
@@ -1716,7 +1745,8 @@ code, pre {
   font-size: 0.72rem;
 }
 
-.mock-table-mini .th-row, .mock-table-mini .tr-row {
+.mock-table-mini .th-row,
+.mock-table-mini .tr-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
   padding: 6px 10px;
@@ -1777,9 +1807,6 @@ code, pre {
   font-size: 0.75rem;
 }
 
-/* ============================================================================
-   VIVA GUIDE & ACCORDION
-   ============================================================================ */
 .viva-roadmap-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -1905,9 +1932,6 @@ code, pre {
   margin-bottom: 6px;
 }
 
-/* ============================================================================
-   DEPLOYMENT & QUICKSTART GRID
-   ============================================================================ */
 .deploy-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1982,9 +2006,6 @@ code, pre {
   margin-bottom: 6px;
 }
 
-/* ============================================================================
-   AUTHORS GRID
-   ============================================================================ */
 .authors-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -2074,9 +2095,6 @@ code, pre {
   color: #cbd5e1;
 }
 
-/* ============================================================================
-   FOOTER
-   ============================================================================ */
 .footer {
   background: #050811;
   border-top: 1px solid var(--border-medium);
@@ -2152,9 +2170,6 @@ code, pre {
   transform: translateY(-3px);
 }
 
-/* ============================================================================
-   MODALS
-   ============================================================================ */
 .modal-overlay {
   display: none;
   position: fixed;
@@ -2250,7 +2265,6 @@ code, pre {
   font-size: 0.82rem;
 }
 
-/* Toast Notifications */
 .toast-container {
   position: fixed;
   bottom: 24px;
@@ -2276,13 +2290,16 @@ code, pre {
 }
 
 @keyframes slideInRight {
-  from { transform: translateX(100%); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
 }
 
-/* ============================================================================
-   RESPONSIVE DESIGN (MEDIA QUERIES)
-   ============================================================================ */
 @media (max-width: 1024px) {
   .hero-container {
     grid-template-columns: 1fr;
@@ -2343,7 +2360,8 @@ code, pre {
     flex-direction: column;
     align-items: stretch;
   }
-  .toolbar-left, .toolbar-right {
+  .toolbar-left,
+  .toolbar-right {
     width: 100%;
     flex-wrap: wrap;
   }

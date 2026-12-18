@@ -9,10 +9,11 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
-from database.connection import db
+
 from config import DB_CONFIG
 
 SQL_DIR = Path(__file__).resolve().parent.parent / "sql"
+
 
 def get_sqlplus_path():
     """Finds sqlplus executable on the system."""
@@ -26,6 +27,7 @@ def get_sqlplus_path():
             return str(candidate)
     return None
 
+
 def execute_with_sqlplus(file_path: Path) -> str:
     """Executes a SQL script using sqlplus."""
     sqlplus = get_sqlplus_path()
@@ -34,15 +36,12 @@ def execute_with_sqlplus(file_path: Path) -> str:
 
     conn_str = f"{DB_CONFIG.USER}/{DB_CONFIG.PASSWORD}@{DB_CONFIG.HOST}:{DB_CONFIG.PORT}/{DB_CONFIG.SERVICE_NAME}"
     cmd = [sqlplus, "-s", conn_str, f"@{file_path.absolute()}"]
-    
+
     result = subprocess.run(
-        cmd,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace"
+        cmd, capture_output=True, text=True, encoding="utf-8", errors="replace"
     )
     return result.stdout
+
 
 def initialize_database():
     """Executes schema DDL, seed data, DCL roles, and stored procedures in sequence."""
@@ -50,7 +49,7 @@ def initialize_database():
         "01_ddl_schema.sql",
         "02_dml_seed_data.sql",
         "04_dcl_permissions.sql",
-        "05_stored_procedures.sql"
+        "05_stored_procedures.sql",
     ]
 
     logs = []
@@ -72,9 +71,12 @@ def initialize_database():
             except Exception as e:
                 logs.append(f"   [ERROR] SQL*Plus execution error on {sql_file}: {e}")
         else:
-            logs.append("   [WARN] SQL*Plus not found. Please run via SQL*Plus or Oracle SQL Developer.")
+            logs.append(
+                "   [WARN] SQL*Plus not found. Please run via SQL*Plus or Oracle SQL Developer."
+            )
 
     return logs
+
 
 if __name__ == "__main__":
     print("Starting Oracle Database Initialization...")

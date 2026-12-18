@@ -5,8 +5,8 @@ and queries the Oracle Data Dictionary (USER_TAB_PRIVS_MADE, USER_ROLES).
 """
 
 import pandas as pd
-from typing import Dict, Any, List
 from database.connection import db
+
 
 class DCLService:
     """Handles DCL operations, RBAC inspection, and privilege simulations."""
@@ -23,7 +23,6 @@ class DCLService:
         try:
             df = db.execute_query(sql)
             if df.empty:
-                # Fallback to session roles or all roles
                 df = db.execute_query("""
                     SELECT role, 'AVAILABLE' AS status
                     FROM SESSION_ROLES
@@ -31,12 +30,17 @@ class DCLService:
                 """)
             return df
         except Exception:
-            return pd.DataFrame([
-                {"ROLE": "INV_ADMIN_ROLE", "STATUS": "ACTIVE (FULL_CONTROL)"},
-                {"ROLE": "INV_MANAGER_ROLE", "STATUS": "ACTIVE (INVENTORY_OPERATIONS)"},
-                {"ROLE": "INV_STAFF_ROLE", "STATUS": "ACTIVE (SALES_AND_BILLING)"},
-                {"ROLE": "INV_AUDITOR_ROLE", "STATUS": "ACTIVE (READ_ONLY_AUDIT)"}
-            ])
+            return pd.DataFrame(
+                [
+                    {"ROLE": "INV_ADMIN_ROLE", "STATUS": "ACTIVE (FULL_CONTROL)"},
+                    {
+                        "ROLE": "INV_MANAGER_ROLE",
+                        "STATUS": "ACTIVE (INVENTORY_OPERATIONS)",
+                    },
+                    {"ROLE": "INV_STAFF_ROLE", "STATUS": "ACTIVE (SALES_AND_BILLING)"},
+                    {"ROLE": "INV_AUDITOR_ROLE", "STATUS": "ACTIVE (READ_ONLY_AUDIT)"},
+                ]
+            )
 
     @staticmethod
     def get_granted_privileges() -> pd.DataFrame:
@@ -54,12 +58,16 @@ class DCLService:
         try:
             return db.execute_query(sql)
         except Exception as e:
-            raise RuntimeError(f"Error reading DCL privileges from Data Dictionary: {e}")
+            raise RuntimeError(
+                f"Error reading DCL privileges from Data Dictionary: {e}"
+            )
 
     @staticmethod
     def execute_grant(privilege: str, table_name: str, role_name: str) -> str:
         """Executes a DCL GRANT statement."""
-        sql = f"GRANT {privilege.upper()} ON {table_name.upper()} TO {role_name.upper()}"
+        sql = (
+            f"GRANT {privilege.upper()} ON {table_name.upper()} TO {role_name.upper()}"
+        )
         try:
             with db.get_connection() as conn:
                 cursor = conn.cursor()
@@ -67,7 +75,7 @@ class DCLService:
                 conn.commit()
             return f"Successfully executed: {sql}"
         except Exception as e:
-            return f"GRANT Failed: {str(e)}"
+            return f"GRANT Failed: {e!s}"
 
     @staticmethod
     def execute_revoke(privilege: str, table_name: str, role_name: str) -> str:
@@ -80,21 +88,81 @@ class DCLService:
                 conn.commit()
             return f"Successfully executed: {sql}"
         except Exception as e:
-            return f"REVOKE Failed: {str(e)}"
+            return f"REVOKE Failed: {e!s}"
 
     @staticmethod
     def get_role_matrix() -> pd.DataFrame:
         """Constructs an accessible tabular permission matrix for the UI."""
         matrix = [
-            {"Table / Resource": "CATEGORIES", "INV_ADMIN_ROLE": "ALL", "INV_MANAGER_ROLE": "SELECT, INSERT, UPDATE", "INV_STAFF_ROLE": "SELECT", "INV_AUDITOR_ROLE": "SELECT"},
-            {"Table / Resource": "SUPPLIERS", "INV_ADMIN_ROLE": "ALL", "INV_MANAGER_ROLE": "SELECT, INSERT, UPDATE", "INV_STAFF_ROLE": "NONE", "INV_AUDITOR_ROLE": "SELECT"},
-            {"Table / Resource": "WAREHOUSES", "INV_ADMIN_ROLE": "ALL", "INV_MANAGER_ROLE": "SELECT, INSERT, UPDATE", "INV_STAFF_ROLE": "NONE", "INV_AUDITOR_ROLE": "SELECT"},
-            {"Table / Resource": "PRODUCTS", "INV_ADMIN_ROLE": "ALL", "INV_MANAGER_ROLE": "SELECT, INSERT, UPDATE", "INV_STAFF_ROLE": "SELECT", "INV_AUDITOR_ROLE": "SELECT"},
-            {"Table / Resource": "INVENTORY", "INV_ADMIN_ROLE": "ALL", "INV_MANAGER_ROLE": "SELECT, INSERT, UPDATE", "INV_STAFF_ROLE": "SELECT", "INV_AUDITOR_ROLE": "SELECT"},
-            {"Table / Resource": "CUSTOMERS", "INV_ADMIN_ROLE": "ALL", "INV_MANAGER_ROLE": "SELECT", "INV_STAFF_ROLE": "SELECT, INSERT", "INV_AUDITOR_ROLE": "SELECT"},
-            {"Table / Resource": "ORDERS", "INV_ADMIN_ROLE": "ALL", "INV_MANAGER_ROLE": "SELECT", "INV_STAFF_ROLE": "SELECT, INSERT, UPDATE", "INV_AUDITOR_ROLE": "SELECT"},
-            {"Table / Resource": "ORDER_ITEMS", "INV_ADMIN_ROLE": "ALL", "INV_MANAGER_ROLE": "SELECT", "INV_STAFF_ROLE": "SELECT, INSERT", "INV_AUDITOR_ROLE": "SELECT"},
-            {"Table / Resource": "STOCK_TRANSACTIONS", "INV_ADMIN_ROLE": "ALL", "INV_MANAGER_ROLE": "SELECT, INSERT", "INV_STAFF_ROLE": "NONE", "INV_AUDITOR_ROLE": "SELECT"},
-            {"Table / Resource": "AUDIT_LOGS", "INV_ADMIN_ROLE": "ALL", "INV_MANAGER_ROLE": "NONE", "INV_STAFF_ROLE": "NONE", "INV_AUDITOR_ROLE": "SELECT"},
+            {
+                "Table / Resource": "CATEGORIES",
+                "INV_ADMIN_ROLE": "ALL",
+                "INV_MANAGER_ROLE": "SELECT, INSERT, UPDATE",
+                "INV_STAFF_ROLE": "SELECT",
+                "INV_AUDITOR_ROLE": "SELECT",
+            },
+            {
+                "Table / Resource": "SUPPLIERS",
+                "INV_ADMIN_ROLE": "ALL",
+                "INV_MANAGER_ROLE": "SELECT, INSERT, UPDATE",
+                "INV_STAFF_ROLE": "NONE",
+                "INV_AUDITOR_ROLE": "SELECT",
+            },
+            {
+                "Table / Resource": "WAREHOUSES",
+                "INV_ADMIN_ROLE": "ALL",
+                "INV_MANAGER_ROLE": "SELECT, INSERT, UPDATE",
+                "INV_STAFF_ROLE": "NONE",
+                "INV_AUDITOR_ROLE": "SELECT",
+            },
+            {
+                "Table / Resource": "PRODUCTS",
+                "INV_ADMIN_ROLE": "ALL",
+                "INV_MANAGER_ROLE": "SELECT, INSERT, UPDATE",
+                "INV_STAFF_ROLE": "SELECT",
+                "INV_AUDITOR_ROLE": "SELECT",
+            },
+            {
+                "Table / Resource": "INVENTORY",
+                "INV_ADMIN_ROLE": "ALL",
+                "INV_MANAGER_ROLE": "SELECT, INSERT, UPDATE",
+                "INV_STAFF_ROLE": "SELECT",
+                "INV_AUDITOR_ROLE": "SELECT",
+            },
+            {
+                "Table / Resource": "CUSTOMERS",
+                "INV_ADMIN_ROLE": "ALL",
+                "INV_MANAGER_ROLE": "SELECT",
+                "INV_STAFF_ROLE": "SELECT, INSERT",
+                "INV_AUDITOR_ROLE": "SELECT",
+            },
+            {
+                "Table / Resource": "ORDERS",
+                "INV_ADMIN_ROLE": "ALL",
+                "INV_MANAGER_ROLE": "SELECT",
+                "INV_STAFF_ROLE": "SELECT, INSERT, UPDATE",
+                "INV_AUDITOR_ROLE": "SELECT",
+            },
+            {
+                "Table / Resource": "ORDER_ITEMS",
+                "INV_ADMIN_ROLE": "ALL",
+                "INV_MANAGER_ROLE": "SELECT",
+                "INV_STAFF_ROLE": "SELECT, INSERT",
+                "INV_AUDITOR_ROLE": "SELECT",
+            },
+            {
+                "Table / Resource": "STOCK_TRANSACTIONS",
+                "INV_ADMIN_ROLE": "ALL",
+                "INV_MANAGER_ROLE": "SELECT, INSERT",
+                "INV_STAFF_ROLE": "NONE",
+                "INV_AUDITOR_ROLE": "SELECT",
+            },
+            {
+                "Table / Resource": "AUDIT_LOGS",
+                "INV_ADMIN_ROLE": "ALL",
+                "INV_MANAGER_ROLE": "NONE",
+                "INV_STAFF_ROLE": "NONE",
+                "INV_AUDITOR_ROLE": "SELECT",
+            },
         ]
         return pd.DataFrame(matrix)

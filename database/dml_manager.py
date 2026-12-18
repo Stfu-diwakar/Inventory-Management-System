@@ -4,19 +4,21 @@ Implements Create, Read, Update, and Delete operations for all business entities
 using parameterized Oracle SQL statements.
 """
 
-from typing import List, Dict, Any, Optional
+from typing import Any, Dict, List, Optional
+
 import pandas as pd
 from database.connection import db
+
 
 class DMLManager:
     """Provides complete CRUD operations for the Inventory Management System."""
 
-    # =========================================================================
-    # 1. PRODUCTS CRUD
-    # =========================================================================
-
     @staticmethod
-    def get_products(category_id: Optional[int] = None, supplier_id: Optional[int] = None, search_term: Optional[str] = None) -> pd.DataFrame:
+    def get_products(
+        category_id: Optional[int] = None,
+        supplier_id: Optional[int] = None,
+        search_term: Optional[str] = None,
+    ) -> pd.DataFrame:
         """Fetch all products with category and supplier names, plus stock totals."""
         sql = """
             SELECT 
@@ -54,7 +56,9 @@ class DMLManager:
             sql += " AND p.supplier_id = :sup_id"
             params["sup_id"] = supplier_id
         if search_term:
-            sql += " AND (UPPER(p.product_name) LIKE :search OR UPPER(p.sku) LIKE :search)"
+            sql += (
+                " AND (UPPER(p.product_name) LIKE :search OR UPPER(p.sku) LIKE :search)"
+            )
             params["search"] = f"%{search_term.strip().upper()}%"
 
         sql += """
@@ -73,7 +77,16 @@ class DMLManager:
         return df.iloc[0].to_dict() if not df.empty else None
 
     @staticmethod
-    def create_product(sku: str, name: str, category_id: int, supplier_id: int, cost_price: float, unit_price: float, reorder_level: int, unit_of_measure: str = "PCS") -> int:
+    def create_product(
+        sku: str,
+        name: str,
+        category_id: int,
+        supplier_id: int,
+        cost_price: float,
+        unit_price: float,
+        reorder_level: int,
+        unit_of_measure: str = "PCS",
+    ) -> int:
         """Insert a new product record."""
         sql = """
             INSERT INTO PRODUCTS (sku, product_name, category_id, supplier_id, cost_price, unit_price, reorder_level, unit_of_measure)
@@ -87,12 +100,22 @@ class DMLManager:
             "cost": float(cost_price),
             "price": float(unit_price),
             "reorder": int(reorder_level),
-            "uom": unit_of_measure
+            "uom": unit_of_measure,
         }
         return db.execute_dml(sql, params)
 
     @staticmethod
-    def update_product(product_id: int, sku: str, name: str, category_id: int, supplier_id: int, cost_price: float, unit_price: float, reorder_level: int, unit_of_measure: str = "PCS") -> int:
+    def update_product(
+        product_id: int,
+        sku: str,
+        name: str,
+        category_id: int,
+        supplier_id: int,
+        cost_price: float,
+        unit_price: float,
+        reorder_level: int,
+        unit_of_measure: str = "PCS",
+    ) -> int:
         """Update existing product details."""
         sql = """
             UPDATE PRODUCTS
@@ -115,7 +138,7 @@ class DMLManager:
             "price": float(unit_price),
             "reorder": int(reorder_level),
             "uom": unit_of_measure,
-            "pid": product_id
+            "pid": product_id,
         }
         return db.execute_dml(sql, params)
 
@@ -124,10 +147,6 @@ class DMLManager:
         """Delete product by ID (Cascade deletes inventory and triggers audit)."""
         sql = "DELETE FROM PRODUCTS WHERE product_id = :pid"
         return db.execute_dml(sql, {"pid": product_id})
-
-    # =========================================================================
-    # 2. CATEGORIES CRUD
-    # =========================================================================
 
     @staticmethod
     def get_categories() -> pd.DataFrame:
@@ -147,22 +166,29 @@ class DMLManager:
 
     @staticmethod
     def create_category(category_name: str, description: str) -> int:
-        sql = "INSERT INTO CATEGORIES (category_name, description) VALUES (:name, :desc)"
-        return db.execute_dml(sql, {"name": category_name.strip(), "desc": description.strip()})
+        sql = (
+            "INSERT INTO CATEGORIES (category_name, description) VALUES (:name, :desc)"
+        )
+        return db.execute_dml(
+            sql, {"name": category_name.strip(), "desc": description.strip()}
+        )
 
     @staticmethod
     def update_category(category_id: int, category_name: str, description: str) -> int:
         sql = "UPDATE CATEGORIES SET category_name = :name, description = :desc WHERE category_id = :cid"
-        return db.execute_dml(sql, {"name": category_name.strip(), "desc": description.strip(), "cid": category_id})
+        return db.execute_dml(
+            sql,
+            {
+                "name": category_name.strip(),
+                "desc": description.strip(),
+                "cid": category_id,
+            },
+        )
 
     @staticmethod
     def delete_category(category_id: int) -> int:
         sql = "DELETE FROM CATEGORIES WHERE category_id = :cid"
         return db.execute_dml(sql, {"cid": category_id})
-
-    # =========================================================================
-    # 3. SUPPLIERS CRUD
-    # =========================================================================
 
     @staticmethod
     def get_suppliers() -> pd.DataFrame:
@@ -187,39 +213,71 @@ class DMLManager:
         return db.execute_query(sql)
 
     @staticmethod
-    def create_supplier(name: str, contact: str, email: str, phone: str, address: str, city: str, rating: float, status: str = "ACTIVE") -> int:
+    def create_supplier(
+        name: str,
+        contact: str,
+        email: str,
+        phone: str,
+        address: str,
+        city: str,
+        rating: float,
+        status: str = "ACTIVE",
+    ) -> int:
         sql = """
             INSERT INTO SUPPLIERS (supplier_name, contact_person, email, phone, address, city, rating, status)
             VALUES (:name, :contact, :email, :phone, :address, :city, :rating, :status)
         """
-        return db.execute_dml(sql, {
-            "name": name.strip(), "contact": contact.strip(), "email": email.strip(),
-            "phone": phone.strip(), "address": address.strip(), "city": city.strip(),
-            "rating": float(rating), "status": status
-        })
+        return db.execute_dml(
+            sql,
+            {
+                "name": name.strip(),
+                "contact": contact.strip(),
+                "email": email.strip(),
+                "phone": phone.strip(),
+                "address": address.strip(),
+                "city": city.strip(),
+                "rating": float(rating),
+                "status": status,
+            },
+        )
 
     @staticmethod
-    def update_supplier(supplier_id: int, name: str, contact: str, email: str, phone: str, address: str, city: str, rating: float, status: str) -> int:
+    def update_supplier(
+        supplier_id: int,
+        name: str,
+        contact: str,
+        email: str,
+        phone: str,
+        address: str,
+        city: str,
+        rating: float,
+        status: str,
+    ) -> int:
         sql = """
             UPDATE SUPPLIERS
             SET supplier_name = :name, contact_person = :contact, email = :email,
                 phone = :phone, address = :address, city = :city, rating = :rating, status = :status
             WHERE supplier_id = :sid
         """
-        return db.execute_dml(sql, {
-            "name": name.strip(), "contact": contact.strip(), "email": email.strip(),
-            "phone": phone.strip(), "address": address.strip(), "city": city.strip(),
-            "rating": float(rating), "status": status, "sid": supplier_id
-        })
+        return db.execute_dml(
+            sql,
+            {
+                "name": name.strip(),
+                "contact": contact.strip(),
+                "email": email.strip(),
+                "phone": phone.strip(),
+                "address": address.strip(),
+                "city": city.strip(),
+                "rating": float(rating),
+                "status": status,
+                "sid": supplier_id,
+            },
+        )
 
     @staticmethod
     def delete_supplier(supplier_id: int) -> int:
         sql = "DELETE FROM SUPPLIERS WHERE supplier_id = :sid"
         return db.execute_dml(sql, {"sid": supplier_id})
-
-    # =========================================================================
-    # 4. WAREHOUSES CRUD
-    # =========================================================================
 
     @staticmethod
     def get_warehouses() -> pd.DataFrame:
@@ -243,37 +301,63 @@ class DMLManager:
         return db.execute_query(sql)
 
     @staticmethod
-    def create_warehouse(name: str, location: str, capacity: int, manager: str, phone: str, status: str = "ACTIVE") -> int:
+    def create_warehouse(
+        name: str,
+        location: str,
+        capacity: int,
+        manager: str,
+        phone: str,
+        status: str = "ACTIVE",
+    ) -> int:
         sql = """
             INSERT INTO WAREHOUSES (warehouse_name, location, capacity, manager_name, contact_number, status)
             VALUES (:name, :location, :capacity, :manager, :phone, :status)
         """
-        return db.execute_dml(sql, {
-            "name": name.strip(), "location": location.strip(), "capacity": int(capacity),
-            "manager": manager.strip(), "phone": phone.strip(), "status": status
-        })
+        return db.execute_dml(
+            sql,
+            {
+                "name": name.strip(),
+                "location": location.strip(),
+                "capacity": int(capacity),
+                "manager": manager.strip(),
+                "phone": phone.strip(),
+                "status": status,
+            },
+        )
 
     @staticmethod
-    def update_warehouse(warehouse_id: int, name: str, location: str, capacity: int, manager: str, phone: str, status: str) -> int:
+    def update_warehouse(
+        warehouse_id: int,
+        name: str,
+        location: str,
+        capacity: int,
+        manager: str,
+        phone: str,
+        status: str,
+    ) -> int:
         sql = """
             UPDATE WAREHOUSES
             SET warehouse_name = :name, location = :location, capacity = :capacity,
                 manager_name = :manager, contact_number = :phone, status = :status
             WHERE warehouse_id = :wid
         """
-        return db.execute_dml(sql, {
-            "name": name.strip(), "location": location.strip(), "capacity": int(capacity),
-            "manager": manager.strip(), "phone": phone.strip(), "status": status, "wid": warehouse_id
-        })
+        return db.execute_dml(
+            sql,
+            {
+                "name": name.strip(),
+                "location": location.strip(),
+                "capacity": int(capacity),
+                "manager": manager.strip(),
+                "phone": phone.strip(),
+                "status": status,
+                "wid": warehouse_id,
+            },
+        )
 
     @staticmethod
     def delete_warehouse(warehouse_id: int) -> int:
         sql = "DELETE FROM WAREHOUSES WHERE warehouse_id = :wid"
         return db.execute_dml(sql, {"wid": warehouse_id})
-
-    # =========================================================================
-    # 5. CUSTOMERS CRUD
-    # =========================================================================
 
     @staticmethod
     def get_customers() -> pd.DataFrame:
@@ -296,37 +380,63 @@ class DMLManager:
         return db.execute_query(sql)
 
     @staticmethod
-    def create_customer(name: str, email: str, phone: str, address: str, city: str, cust_type: str = "RETAIL") -> int:
+    def create_customer(
+        name: str,
+        email: str,
+        phone: str,
+        address: str,
+        city: str,
+        cust_type: str = "RETAIL",
+    ) -> int:
         sql = """
             INSERT INTO CUSTOMERS (customer_name, email, phone, address, city, customer_type)
             VALUES (:name, :email, :phone, :address, :city, :cust_type)
         """
-        return db.execute_dml(sql, {
-            "name": name.strip(), "email": email.strip(), "phone": phone.strip(),
-            "address": address.strip(), "city": city.strip(), "cust_type": cust_type
-        })
+        return db.execute_dml(
+            sql,
+            {
+                "name": name.strip(),
+                "email": email.strip(),
+                "phone": phone.strip(),
+                "address": address.strip(),
+                "city": city.strip(),
+                "cust_type": cust_type,
+            },
+        )
 
     @staticmethod
-    def update_customer(customer_id: int, name: str, email: str, phone: str, address: str, city: str, cust_type: str) -> int:
+    def update_customer(
+        customer_id: int,
+        name: str,
+        email: str,
+        phone: str,
+        address: str,
+        city: str,
+        cust_type: str,
+    ) -> int:
         sql = """
             UPDATE CUSTOMERS
             SET customer_name = :name, email = :email, phone = :phone,
                 address = :address, city = :city, customer_type = :cust_type
             WHERE customer_id = :cid
         """
-        return db.execute_dml(sql, {
-            "name": name.strip(), "email": email.strip(), "phone": phone.strip(),
-            "address": address.strip(), "city": city.strip(), "cust_type": cust_type, "cid": customer_id
-        })
+        return db.execute_dml(
+            sql,
+            {
+                "name": name.strip(),
+                "email": email.strip(),
+                "phone": phone.strip(),
+                "address": address.strip(),
+                "city": city.strip(),
+                "cust_type": cust_type,
+                "cid": customer_id,
+            },
+        )
 
     @staticmethod
     def delete_customer(customer_id: int) -> int:
         sql = "DELETE FROM CUSTOMERS WHERE customer_id = :cid"
         return db.execute_dml(sql, {"cid": customer_id})
-
-    # =========================================================================
-    # 6. INVENTORY & STOCK MATRIX
-    # =========================================================================
 
     @staticmethod
     def get_inventory_matrix() -> pd.DataFrame:
@@ -353,7 +463,9 @@ class DMLManager:
         return db.execute_query(sql)
 
     @staticmethod
-    def update_inventory_quantity(product_id: int, warehouse_id: int, new_quantity: int) -> int:
+    def update_inventory_quantity(
+        product_id: int, warehouse_id: int, new_quantity: int
+    ) -> int:
         """MERGE statement (Upsert) to set quantity directly in inventory."""
         sql = """
             MERGE INTO INVENTORY i
@@ -365,11 +477,9 @@ class DMLManager:
                 INSERT (product_id, warehouse_id, quantity_on_hand, last_updated)
                 VALUES (src.product_id, src.warehouse_id, :qty, CURRENT_TIMESTAMP)
         """
-        return db.execute_dml(sql, {"pid": product_id, "wid": warehouse_id, "qty": int(new_quantity)})
-
-    # =========================================================================
-    # 7. ORDERS & SALES BILLING (TRANSACTIONAL)
-    # =========================================================================
+        return db.execute_dml(
+            sql, {"pid": product_id, "wid": warehouse_id, "qty": int(new_quantity)}
+        )
 
     @staticmethod
     def get_orders() -> pd.DataFrame:
@@ -413,24 +523,29 @@ class DMLManager:
         return db.execute_query(sql, {"oid": order_id})
 
     @staticmethod
-    def create_sales_order(customer_id: int, payment_method: str, items: List[Dict[str, Any]]) -> Dict[str, Any]:
+    def create_sales_order(
+        customer_id: int, payment_method: str, items: List[Dict[str, Any]]
+    ) -> Dict[str, Any]:
         """
         Creates a Sales Order atomically.
         Calculates subtotal, applies tax (8%), creates order, order items,
         deducts stock from inventory, and records stock transactions.
         """
         if not items:
-            return {"success": False, "message": "Order must have at least one line item."}
+            return {
+                "success": False,
+                "message": "Order must have at least one line item.",
+            }
 
         try:
             with db.get_connection() as conn:
                 cursor = conn.cursor()
 
-                # Generate unique order number
-                cursor.execute("SELECT 'ORD-' || TO_CHAR(SYSDATE, 'YYYYMMDD') || '-' || LPAD(NVL(MAX(order_id), 0) + 1, 4, '0') FROM ORDERS")
+                cursor.execute(
+                    "SELECT 'ORD-' || TO_CHAR(SYSDATE, 'YYYYMMDD') || '-' || LPAD(NVL(MAX(order_id), 0) + 1, 4, '0') FROM ORDERS"
+                )
                 order_number = cursor.fetchone()[0]
 
-                # Validate stock for all items first
                 subtotal_sum = 0.0
                 for item in items:
                     pid = item["product_id"]
@@ -438,13 +553,16 @@ class DMLManager:
                     qty = item["quantity"]
                     cursor.execute(
                         "SELECT quantity_on_hand FROM INVENTORY WHERE product_id = :pid AND warehouse_id = :wid FOR UPDATE",
-                        {"pid": pid, "wid": wid}
+                        {"pid": pid, "wid": wid},
                     )
                     row = cursor.fetchone()
                     avail = row[0] if row else 0
                     if avail < qty:
                         conn.rollback()
-                        return {"success": False, "message": f"Insufficient stock for Product ID {pid} in Warehouse ID {wid}. Available: {avail}, Ordered: {qty}"}
+                        return {
+                            "success": False,
+                            "message": f"Insufficient stock for Product ID {pid} in Warehouse ID {wid}. Available: {avail}, Ordered: {qty}",
+                        }
 
                     subtotal = item["unit_price"] * qty
                     subtotal_sum += subtotal
@@ -452,23 +570,24 @@ class DMLManager:
                 tax_amount = round(subtotal_sum * 0.08, 2)
                 total_amount = round(subtotal_sum + tax_amount, 2)
 
-                # Insert Order
                 order_id_var = cursor.var(int)
-                cursor.execute("""
+                cursor.execute(
+                    """
                     INSERT INTO ORDERS (order_number, customer_id, total_amount, tax_amount, status, payment_method)
                     VALUES (:order_num, :cid, :total, :tax, 'COMPLETED', :pay_method)
                     RETURNING order_id INTO :out_oid
-                """, {
-                    "order_num": order_number,
-                    "cid": customer_id,
-                    "total": total_amount,
-                    "tax": tax_amount,
-                    "pay_method": payment_method,
-                    "out_oid": order_id_var
-                })
+                """,
+                    {
+                        "order_num": order_number,
+                        "cid": customer_id,
+                        "total": total_amount,
+                        "tax": tax_amount,
+                        "pay_method": payment_method,
+                        "out_oid": order_id_var,
+                    },
+                )
                 new_order_id = order_id_var.getvalue()[0]
 
-                # Insert Order Items & Deduct Stock
                 for item in items:
                     pid = item["product_id"]
                     wid = item["warehouse_id"]
@@ -476,36 +595,38 @@ class DMLManager:
                     unit_price = item["unit_price"]
                     line_subtotal = round(qty * unit_price, 2)
 
-                    cursor.execute("""
+                    cursor.execute(
+                        """
                         INSERT INTO ORDER_ITEMS (order_id, product_id, warehouse_id, quantity, unit_price, subtotal)
                         VALUES (:oid, :pid, :wid, :qty, :price, :subtotal)
-                    """, {
-                        "oid": new_order_id,
-                        "pid": pid,
-                        "wid": wid,
-                        "qty": qty,
-                        "price": unit_price,
-                        "subtotal": line_subtotal
-                    })
+                    """,
+                        {
+                            "oid": new_order_id,
+                            "pid": pid,
+                            "wid": wid,
+                            "qty": qty,
+                            "price": unit_price,
+                            "subtotal": line_subtotal,
+                        },
+                    )
 
-                    # Deduct from inventory
-                    cursor.execute("""
+                    cursor.execute(
+                        """
                         UPDATE INVENTORY
                         SET quantity_on_hand = quantity_on_hand - :qty,
                             last_updated = CURRENT_TIMESTAMP
                         WHERE product_id = :pid AND warehouse_id = :wid
-                    """, {"qty": qty, "pid": pid, "wid": wid})
+                    """,
+                        {"qty": qty, "pid": pid, "wid": wid},
+                    )
 
-                    # Log Stock Transaction
-                    cursor.execute("""
+                    cursor.execute(
+                        """
                         INSERT INTO STOCK_TRANSACTIONS (product_id, warehouse_id, transaction_type, quantity, reference_id, notes, performed_by)
                         VALUES (:pid, :wid, 'STOCK_OUT', :neg_qty, :ref, 'Sales Order fulfillment', USER)
-                    """, {
-                        "pid": pid,
-                        "wid": wid,
-                        "neg_qty": -qty,
-                        "ref": order_number
-                    })
+                    """,
+                        {"pid": pid, "wid": wid, "neg_qty": -qty, "ref": order_number},
+                    )
 
                 conn.commit()
                 return {
@@ -513,15 +634,11 @@ class DMLManager:
                     "order_id": new_order_id,
                     "order_number": order_number,
                     "total_amount": total_amount,
-                    "message": f"Order {order_number} created successfully! Inventory deducted."
+                    "message": f"Order {order_number} created successfully! Inventory deducted.",
                 }
 
         except Exception as e:
-            return {"success": False, "message": f"Order Transaction Error: {str(e)}"}
-
-    # =========================================================================
-    # 8. STOCK MOVEMENTS & AUDIT LOGS
-    # =========================================================================
+            return {"success": False, "message": f"Order Transaction Error: {e!s}"}
 
     @staticmethod
     def get_stock_transactions(limit: int = 100) -> pd.DataFrame:
@@ -562,20 +679,16 @@ class DMLManager:
         """
         return db.execute_query(sql)
 
-    # =========================================================================
-    # 9. DASHBOARD KPIS & ANALYTICS
-    # =========================================================================
-
     @staticmethod
     def get_dashboard_metrics() -> Dict[str, Any]:
         """Fetch summary KPIs for the dashboard."""
         metrics = {}
         try:
-            # Total products
             p_df = db.execute_query("SELECT COUNT(*) AS cnt FROM PRODUCTS")
-            metrics["total_products"] = int(p_df.iloc[0]["CNT"]) if not p_df.empty else 0
+            metrics["total_products"] = (
+                int(p_df.iloc[0]["CNT"]) if not p_df.empty else 0
+            )
 
-            # Total units in stock & total valuation
             val_df = db.execute_query("""
                 SELECT 
                     NVL(SUM(i.quantity_on_hand), 0) AS total_units,
@@ -593,14 +706,14 @@ class DMLManager:
                 metrics["cost_valuation"] = 0.0
                 metrics["retail_valuation"] = 0.0
 
-            # Low stock items count
             low_df = db.execute_query("""
                 SELECT COUNT(*) AS cnt 
                 FROM VW_LOW_STOCK_ALERTS
             """)
-            metrics["low_stock_count"] = int(low_df.iloc[0]["CNT"]) if not low_df.empty else 0
+            metrics["low_stock_count"] = (
+                int(low_df.iloc[0]["CNT"]) if not low_df.empty else 0
+            )
 
-            # Total orders & revenue
             ord_df = db.execute_query("""
                 SELECT 
                     COUNT(*) AS total_orders,
@@ -615,7 +728,6 @@ class DMLManager:
                 metrics["total_orders"] = 0
                 metrics["total_revenue"] = 0.0
 
-            # Warehouse count & average occupancy
             wh_df = db.execute_query("""
                 SELECT 
                     COUNT(*) AS total_warehouses,
@@ -632,9 +744,15 @@ class DMLManager:
         except Exception as e:
             print("Dashboard metric error:", e)
             return {
-                "total_products": 0, "total_units": 0, "cost_valuation": 0.0,
-                "retail_valuation": 0.0, "low_stock_count": 0, "total_orders": 0,
-                "total_revenue": 0.0, "total_warehouses": 0, "avg_occupancy": 0.0
+                "total_products": 0,
+                "total_units": 0,
+                "cost_valuation": 0.0,
+                "retail_valuation": 0.0,
+                "low_stock_count": 0,
+                "total_orders": 0,
+                "total_revenue": 0.0,
+                "total_warehouses": 0,
+                "avg_occupancy": 0.0,
             }
 
         return metrics

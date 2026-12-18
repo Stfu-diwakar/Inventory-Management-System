@@ -4,22 +4,22 @@ ApexStock Enterprise Portfolio — Zero-Dependency Python HTTP Server
 Supports local development and Render Python Web Service deployments.
 """
 
-import os
-import sys
 import http.server
-import socketserver
 import json
+import os
+import socketserver
+import sys
 from pathlib import Path
 
 PORT = int(os.environ.get("PORT", 3000))
 DIRECTORY = Path(__file__).resolve().parent
+
 
 class PortfolioRequestHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(DIRECTORY), **kwargs)
 
     def do_GET(self):
-        # Healthcheck endpoint for Render
         if self.path == "/healthz":
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -28,12 +28,11 @@ class PortfolioRequestHandler(http.server.SimpleHTTPRequestHandler):
             response = {
                 "status": "healthy",
                 "server": "Python SimpleHTTP",
-                "port": PORT
+                "port": PORT,
             }
             self.wfile.write(json.dumps(response).encode("utf-8"))
             return
 
-        # Security Headers
         self.send_header_hook = True
         return super().do_GET()
 
@@ -45,8 +44,8 @@ class PortfolioRequestHandler(http.server.SimpleHTTPRequestHandler):
     def do_HEAD(self):
         return super().do_HEAD()
 
+
 if __name__ == "__main__":
-    # Ensure stdout handles UTF-8 on Windows cp1252 consoles
     if sys.stdout and hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if sys.stderr and hasattr(sys.stderr, "reconfigure"):
@@ -56,7 +55,7 @@ if __name__ == "__main__":
     socketserver.TCPServer.allow_reuse_address = True
     with socketserver.TCPServer(("", PORT), PortfolioRequestHandler) as httpd:
         print("=" * 60)
-        print(f"[ApexStock] Portfolio Python Server is LIVE!")
+        print("[ApexStock] Portfolio Python Server is LIVE!")
         print(f"-> Local:   http://localhost:{PORT}")
         print(f"-> Health:  http://localhost:{PORT}/healthz")
         print(f"-> Root:    {DIRECTORY}")

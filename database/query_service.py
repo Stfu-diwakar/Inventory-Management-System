@@ -5,7 +5,8 @@ DDL, DML, Multi-Table Joins, Aggregations, Subqueries, Set Operations,
 Window Functions, and DCL.
 """
 
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
 import pandas as pd
 from database.connection import db
 
@@ -27,7 +28,7 @@ FROM PRODUCTS p
 INNER JOIN CATEGORIES c ON p.category_id = c.category_id
 INNER JOIN INVENTORY i ON p.product_id = i.product_id
 INNER JOIN WAREHOUSES w ON i.warehouse_id = w.warehouse_id
-ORDER BY c.category_name, p.product_name"""
+ORDER BY c.category_name, p.product_name""",
     },
     {
         "id": "JOIN_2",
@@ -43,7 +44,7 @@ ORDER BY c.category_name, p.product_name"""
 FROM WAREHOUSES w
 LEFT OUTER JOIN INVENTORY i ON w.warehouse_id = i.warehouse_id
 LEFT OUTER JOIN PRODUCTS p ON i.product_id = p.product_id
-ORDER BY w.warehouse_name, stock_held DESC"""
+ORDER BY w.warehouse_name, stock_held DESC""",
     },
     {
         "id": "AGG_1",
@@ -61,7 +62,7 @@ FROM CATEGORIES c
 LEFT JOIN PRODUCTS p ON c.category_id = p.category_id
 LEFT JOIN INVENTORY i ON p.product_id = i.product_id
 GROUP BY c.category_id, c.category_name
-ORDER BY total_retail_valuation DESC"""
+ORDER BY total_retail_valuation DESC""",
     },
     {
         "id": "AGG_2",
@@ -77,7 +78,7 @@ FROM WAREHOUSES w
 JOIN INVENTORY i ON w.warehouse_id = i.warehouse_id
 GROUP BY w.warehouse_id, w.warehouse_name, w.capacity
 HAVING SUM(i.quantity_on_hand) > 100
-ORDER BY total_stock_held DESC"""
+ORDER BY total_stock_held DESC""",
     },
     {
         "id": "SUB_1",
@@ -94,7 +95,7 @@ ORDER BY total_stock_held DESC"""
 FROM PRODUCTS p
 JOIN CATEGORIES c ON p.category_id = c.category_id
 WHERE p.unit_price > (SELECT AVG(unit_price) FROM PRODUCTS)
-ORDER BY p.unit_price DESC"""
+ORDER BY p.unit_price DESC""",
     },
     {
         "id": "SUB_2",
@@ -114,7 +115,7 @@ WHERE p.unit_price = (
     FROM PRODUCTS p2
     WHERE p2.category_id = p.category_id
 )
-ORDER BY p.unit_price DESC"""
+ORDER BY p.unit_price DESC""",
     },
     {
         "id": "SET_1",
@@ -126,7 +127,7 @@ FROM SUPPLIERS
 UNION ALL
 SELECT 'CUSTOMER' AS entity_type, customer_name AS contact_name, email, phone, city
 FROM CUSTOMERS
-ORDER BY entity_type, contact_name"""
+ORDER BY entity_type, contact_name""",
     },
     {
         "id": "WIN_1",
@@ -140,7 +141,7 @@ ORDER BY entity_type, contact_name"""
     DENSE_RANK() OVER (PARTITION BY p.category_id ORDER BY p.unit_price DESC) AS price_rank_in_category
 FROM PRODUCTS p
 JOIN CATEGORIES c ON p.category_id = c.category_id
-ORDER BY c.category_name, price_rank_in_category"""
+ORDER BY c.category_name, price_rank_in_category""",
     },
     {
         "id": "WIN_2",
@@ -155,7 +156,7 @@ ORDER BY c.category_name, price_rank_in_category"""
     SUM(total_amount) OVER (ORDER BY order_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumulative_sales_revenue
 FROM ORDERS
 WHERE status = 'COMPLETED'
-ORDER BY order_date"""
+ORDER BY order_date""",
     },
     {
         "id": "VIEW_1",
@@ -174,9 +175,10 @@ ORDER BY order_date"""
     cost_price,
     stock_status
 FROM VW_LOW_STOCK_ALERTS
-ORDER BY units_needed DESC"""
-    }
+ORDER BY units_needed DESC""",
+    },
 ]
+
 
 class QueryService:
     @staticmethod

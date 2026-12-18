@@ -5,10 +5,11 @@ Supports environment variables with default values matching local Oracle 23ai/XE
 
 import os
 from dataclasses import dataclass
+
 from dotenv import load_dotenv
 
-# Load .env file if present
 load_dotenv()
+
 
 @dataclass
 class DatabaseConfig:
@@ -28,8 +29,9 @@ class DatabaseConfig:
             "password": self.PASSWORD,
             "host": self.HOST,
             "port": self.PORT,
-            "service_name": self.SERVICE_NAME
+            "service_name": self.SERVICE_NAME,
         }
+
 
 @dataclass
 class AppConfig:
@@ -39,6 +41,7 @@ class AppConfig:
     VERSION: str = "2.5.0"
     THEME_PRIMARY_COLOR: str = "#2563EB"
     DEFAULT_PAGE_SIZE: int = 25
+
 
 DB_CONFIG = DatabaseConfig()
 APP_CONFIG = AppConfig()
